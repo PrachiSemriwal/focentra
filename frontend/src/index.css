@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+.rotating-border {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 3px;
+}
+
+.rotating-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(
+    #ff4dc4,
+    #4aa8ff,
+    #4dff91,
+    #ffe14d,
+    #ff4dc4
+  );
+  mask: 
+    linear-gradient(#000 0 0) content-box, 
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  animation: spinBorder 4s linear infinite;
+}
+
+@keyframes spinBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+html,
+body {
+  overflow-x: hidden;
+}
