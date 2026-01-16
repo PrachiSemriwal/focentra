@@ -74,22 +74,19 @@ export default function Dashboard() {
     return () => clearInterval(id);
   }, []);
 
-  /* ================= INIT LOAD (FIXED) ================= */
+  /* ================= INIT LOAD ================= */
 
   useEffect(() => {
     async function init() {
       try {
-        // 👤 Guest allowed
         if (!userId) {
           setLoading(false);
           return;
         }
 
-        // ✅ Fetch user
         const uRes = await Api.get(`/user/${userId}`);
         setUser(uRes.data.data);
 
-        // ✅ Fetch study
         const sRes = await Api.get(`/study/user/${userId}`);
         let todayStudy = sRes.data.data.find(
           (s: IStudy) => s.studyDate.slice(0, 10) === TODAY
@@ -109,10 +106,9 @@ export default function Dashboard() {
         setFocusSessions(todayStudy.focusSessions);
         setTotalSeconds(todayStudy.totalSeconds);
 
-        // ✅ Fetch todos
         const tRes = await Api.get(`/todo/user/${userId}`);
         setTodos(tRes.data.data);
-      } catch (err) {
+      } catch {
         console.warn("Guest or invalid session");
       } finally {
         setLoading(false);
@@ -157,9 +153,14 @@ export default function Dashboard() {
     setTotalSeconds(res.data.data.totalSeconds);
   }
 
-  /* ================= AUTH GUARD ================= */
+  /* ================= AUTH ================= */
 
-  const requireLogin = () => {
+  const requireLogin = () => navigate("/login");
+
+  const logout = () => {
+    const ok = window.confirm("Are you sure you want to logout?");
+    if (!ok) return;
+    localStorage.clear();
     navigate("/login");
   };
 
@@ -197,11 +198,6 @@ export default function Dashboard() {
     setTodos((p) => p.map((t) => (t._id === id ? res.data.data : t)));
   }
 
-  const logout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
-
   /* ================= HELPERS ================= */
 
   const studiedMinutes = Math.floor(totalSeconds / 60);
@@ -224,7 +220,6 @@ export default function Dashboard() {
 
   return (
     <div className="relative min-h-screen text-white max-w-[1100px] mx-auto">
-
       {/* BG */}
       <video
         src="/shaper.mp4"
@@ -236,13 +231,9 @@ export default function Dashboard() {
       <div className="absolute inset-0 bg-black/60 -z-10" />
 
       <div className="relative z-10 px-4 py-6">
-
         {/* HEADER */}
         <div className="mb-10">
-
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-
-            {/* Brand */}
             <div className="text-center md:text-left">
               <h1 className="text-4xl font-extrabold bg-linear-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
                 Focentra ✦
@@ -252,10 +243,7 @@ export default function Dashboard() {
               </p>
             </div>
 
-            {/* Date + Time + Menu */}
             <div className="flex items-center justify-between gap-4 md:justify-end">
-
-              {/* Date & Time */}
               <div className="text-center md:text-right">
                 <p className="text-sm text-white/70">
                   {currentTime.toLocaleDateString("en-IN", {
@@ -270,7 +258,6 @@ export default function Dashboard() {
                 </p>
               </div>
 
-              {/* Menu */}
               <button
                 onClick={() => setShowMenu(true)}
                 className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20"
@@ -281,11 +268,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-
-
         {/* GRID */}
         <div className="grid md:grid-cols-2 gap-6">
-
           <HoverCard title="⏱ Focus Timer">
             <p className="text-5xl text-center font-bold my-6">
               {formatTime(seconds)}
@@ -315,27 +299,16 @@ export default function Dashboard() {
             <textarea
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              className="
-                    w-full p-3 rounded-xl
-                    bg-black/40
-                    border border-white/20"
+              className="w-full p-3 rounded-xl bg-black/40 border border-white/20"
               placeholder="ex. complete science chapter 2"
             />
-
             <button
               onClick={saveGoal}
-              className="
-      mt-3 px-4 py-2
-      bg-pink-400 text-black
-      rounded-xl
-      borde
-      hover:bg-pink-300
-    "
+              className="mt-3 px-4 py-2 bg-pink-400 text-black rounded-xl"
             >
               Save Goal
             </button>
           </HoverCard>
-
 
           <HoverCard title="📊 Today’s Progress" full>
             <div className="grid grid-cols-3 gap-4">
@@ -375,8 +348,11 @@ export default function Dashboard() {
               {todos.map((t) => (
                 <div
                   key={t._id}
-                  className={`p-3 rounded-xl flex gap-3 ${t.isCompleted ? "bg-green-500/20" : "bg-white/10"
-                    }`}
+                  className={`p-3 rounded-xl flex gap-3 ${
+                    t.isCompleted
+                      ? "bg-green-500/20"
+                      : "bg-white/10"
+                  }`}
                 >
                   <input
                     type="checkbox"
@@ -402,11 +378,23 @@ export default function Dashboard() {
         {/* FOOTER */}
         <hr className="my-8 border-white/20" />
         <div className="flex justify-between items-center text-sm text-white/70">
-          <div className="flex justify-center items-center gap-5">
-            {user && <span>Welcome, {user.fullname}</span>}
-            {user && (
-              <button onClick={logout} className="hover:text-red-400 border p-1">
-                Logout
+          <div className="flex gap-4 items-center">
+            {user ? (
+              <>
+                <span>Welcome, {user.fullname}</span>
+                <button
+                  onClick={logout}
+                  className="border px-2 py-1 hover:text-red-400"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => navigate("/login")}
+                className="px-3 py-1 bg-pink-400 text-black rounded-lg hover:bg-teal-400"
+              >
+                Login
               </button>
             )}
           </div>
@@ -471,9 +459,11 @@ const HoverCard = ({ title, children, full }: any) => (
   <motion.div
     whileHover={{ scale: 1.03, borderColor: "#2dd4bf" }}
     transition={{ duration: 0.2 }}
-    className={`bg-white/10 p-6 rounded-3xl border border-pink-200
+    className={`bg-white/10 p-6 rounded-3xl border border-pink-200 
       hover:shadow-xl hover:shadow-teal-500/20
-      ${full ? "md:col-span-2" : ""}`}
+      ${
+      full ? "md:col-span-2" : ""
+    }`}
   >
     <h2 className="text-xl font-semibold mb-3">{title}</h2>
     {children}

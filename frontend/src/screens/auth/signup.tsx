@@ -46,10 +46,7 @@ export default function SignupScreen() {
 
       const userId = res.data.data._id;
 
-      // ✅ STORE USER ID
       localStorage.setItem(LOCAL_USER_ID, userId);
-
-      // 🔍 DEBUG (REMOVE LATER)
       console.log("SIGNUP userId:", localStorage.getItem(LOCAL_USER_ID));
 
       navigate("/dashboard", { replace: true });
@@ -62,6 +59,7 @@ export default function SignupScreen() {
 
   return (
     <div className="relative min-h-screen bg-black text-white overflow-hidden">
+      {/* Background video */}
       <video
         src="/shaper.mp4"
         autoPlay
@@ -72,23 +70,21 @@ export default function SignupScreen() {
       />
       <div className="absolute inset-0 bg-black/60" />
 
-
-      <div className="relative z-10 min-h-screen flex items-center justify-center px-50">
-        <div className="flex-1">
-            <h1 className="text-5xl font-extrabold bg-linear-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
-              Focentra ✦
-            </h1>
-            <p className="text-white/60 text-2xl">Center your focus. Control your day.</p>
-          </div>
+      {/* Centered content (same as LoginScreen) */}
+      <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
         <div className="rotating-border w-[420px] max-w-full">
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="rounded-3xl bg-white/10 backdrop-blur-xl p-6"
           >
-            <h2 className="text-2xl font-bold text-center mb-5">
+            <h2 className="text-2xl font-bold text-center mb-2">
               Create Account
             </h2>
+
+            <p className="text-center text-white/60 mb-5 text-sm">
+              Center your focus. Control your day.
+            </p>
 
             {error && <ErrorWidget error={error} />}
 
@@ -130,7 +126,8 @@ export default function SignupScreen() {
               <button
                 disabled={loading}
                 className="w-full py-3 rounded-xl font-bold
-                           bg-linear-to-r from-pink-400 to-orange-400"
+                           bg-linear-to-r from-pink-400 to-orange-400
+                           disabled:opacity-60"
               >
                 {loading ? "Creating..." : "Sign Up"}
               </button>

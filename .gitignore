@@ -1,4 +1,14 @@
+# dependencies
 node_modules/
+
+# environment variables
 .env
-dist/
-build/
+
+# frontend build
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# backend build
+backend/node_modules/
+backend/dist/
